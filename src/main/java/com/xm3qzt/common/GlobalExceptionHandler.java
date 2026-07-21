@@ -2,6 +2,7 @@ package com.xm3qzt.common;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.BindException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -19,7 +20,18 @@ public class GlobalExceptionHandler {
         return R.fail(e.getCode(), e.getMessage());
     }
 
-    /** 参数校验异常 */
+    /** 请求体 @Valid 校验异常（JSON） */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public R<Void> handleMethodArgumentNotValid(MethodArgumentNotValidException e) {
+        String msg = e.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(err -> err.getDefaultMessage())
+                .orElse("参数校验失败");
+        log.warn("参数校验异常: {}", msg);
+        return R.fail(400, msg);
+    }
+
+    /** 表单参数校验异常 */
     @ExceptionHandler(BindException.class)
     public R<Void> handleBindException(BindException e) {
         String msg = e.getBindingResult().getAllErrors().stream()
