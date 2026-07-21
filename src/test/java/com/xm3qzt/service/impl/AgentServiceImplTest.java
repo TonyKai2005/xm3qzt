@@ -8,6 +8,7 @@ import com.xm3qzt.dto.agent.ReferencedConversation;
 import com.xm3qzt.entity.Agent;
 import com.xm3qzt.repository.AgentMapper;
 import com.xm3qzt.repository.ConversationMessageMapper;
+import com.xm3qzt.repository.PresetAgentMapper;
 import com.xm3qzt.repository.UserAgentLibraryMapper;
 import com.xm3qzt.security.AuthenticatedUser;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +33,8 @@ class AgentServiceImplTest {
     @Mock
     private AgentMapper agentMapper;
     @Mock
+    private PresetAgentMapper presetAgentMapper;
+    @Mock
     private UserAgentLibraryMapper libraryMapper;
     @Mock
     private ConversationMessageMapper conversationMessageMapper;
@@ -40,7 +43,8 @@ class AgentServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new AgentServiceImpl(agentMapper, libraryMapper, conversationMessageMapper);
+        service = new AgentServiceImpl(
+                agentMapper, presetAgentMapper, libraryMapper, conversationMessageMapper);
     }
 
     @Test
@@ -165,22 +169,18 @@ class AgentServiceImplTest {
     private Agent presetAgent() {
         Agent agent = new Agent();
         agent.setId(10L);
-        agent.setAgentName("合同助手");
-        agent.setAgentType(Agent.TYPE_SYSTEM_PRESET);
-        agent.setCreatedBy(99L);
-        agent.setStatus(Agent.STATUS_ACTIVE);
-        agent.setAvailable(Boolean.TRUE);
+        agent.setName("合同助手");
+        agent.setCreatedBy(null);
+        agent.setDeleted(0);
         return agent;
     }
 
     private Agent userCreatedAgent(Long ownerId) {
         Agent agent = new Agent();
         agent.setId(11L);
-        agent.setAgentName("个人助手");
-        agent.setAgentType(Agent.TYPE_USER_CREATED);
+        agent.setName("个人助手");
         agent.setCreatedBy(ownerId);
-        agent.setStatus(Agent.STATUS_ACTIVE);
-        agent.setAvailable(Boolean.TRUE);
+        agent.setDeleted(0);
         return agent;
     }
 }

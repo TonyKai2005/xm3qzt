@@ -31,6 +31,29 @@ export interface AgentDeleteCheck {
   confirmationMessage: string
 }
 
+export interface AgentInvokeResponse {
+  conversationId: number
+  messageId: number
+  agentId: number
+  agentName: string
+  content: string
+  invokedAt: string
+}
+
+export interface ConversationMessage {
+  messageId: number
+  role: 'USER' | 'ASSISTANT'
+  content: string
+  agentId?: number
+  createTime?: string
+}
+
+export interface ConversationSummary {
+  conversationId: number
+  title: string
+  updateTime: string
+}
+
 async function withAgentError<T>(operation: () => Promise<T>, fallback: string) {
   try {
     return await operation()
@@ -76,4 +99,30 @@ export function deleteAgent(agentId: number) {
   return withAgentError(async () => {
     await http.delete(`/api/v1/agents/${agentId}`)
   }, 'Agent删除失败')
+}
+
+export function invokeAgent(agentId: number, message: string, conversationId?: number) {
+  return withAgentError(async () => {
+    const response = await http.post<ApiResponse<AgentInvokeResponse>>(
+      '/api/v1/conversations/invoke-agent',
+      { agentId, message, conversationId }
+    )
+    return response.data.data
+  }, 'Agent调用失败')
+}
+
+export function listConversations() {
+  return withAgentError(async () => {
+    const response = await http.get<ApiResponse<ConversationSummary[]>>('/api/v1/conversations')
+    return response.data.data || []
+  }, '历史对话加载失败')
+}
+
+export function listConversationMessages(conversationId: number) {
+  return withAgentError(async () => {
+    const response = await http.get<ApiResponse<ConversationMessage[]>>(
+      `/api/v1/conversations/${conversationId}/messages`
+    )
+    return response.data.data || []
+  }, '对话消息加载失败')
 }

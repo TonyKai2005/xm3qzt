@@ -1,38 +1,39 @@
 package com.xm3qzt.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
-import java.time.LocalDateTime;
-
+/**
+ * Agent 实体。系统预置 Agent 的 createdBy 为空，个人 Agent 记录创建人。
+ */
 @Data
-@TableName("agents")
-public class Agent {
-    public static final int STATUS_DELETED = 0;
-    public static final int STATUS_ACTIVE = 1;
+@EqualsAndHashCode(callSuper = true)
+@TableName("agent")
+public class Agent extends BaseEntity {
+
     public static final String TYPE_SYSTEM_PRESET = "SYSTEM_PRESET";
     public static final String TYPE_USER_CREATED = "USER_CREATED";
 
-    @TableId(value = "agent_id", type = IdType.AUTO)
-    private Long id;
-    private String agentName;
-    private Long createdBy;
-    private String agentType;
-    private Integer status;
+    private String name;
     private String prompt;
-    private String baseModel;
-    private String presetCategory;
-    private Boolean available;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private String category;
+    private Long presetAgentId;
+    private Long createdBy;
 
     public boolean isSystemPreset() {
-        return TYPE_SYSTEM_PRESET.equals(agentType);
+        return createdBy == null;
+    }
+
+    public boolean isOwnedBy(Long userId) {
+        return userId != null && userId.equals(createdBy);
     }
 
     public boolean isActive() {
-        return Integer.valueOf(STATUS_ACTIVE).equals(status) && Boolean.TRUE.equals(available);
+        return getDeleted() == null || Integer.valueOf(0).equals(getDeleted());
+    }
+
+    public String getAgentType() {
+        return isSystemPreset() ? TYPE_SYSTEM_PRESET : TYPE_USER_CREATED;
     }
 }

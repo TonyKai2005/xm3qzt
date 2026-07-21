@@ -40,7 +40,7 @@ public class SecurityConfig {
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and().authorizeRequests()
                 .antMatchers("/api/v1/auth/**", "/health", "/error").permitAll()
-                .antMatchers("/api/v1/**").authenticated()
+                .antMatchers("/api/v1/**", "/api/agents/**").authenticated()
                 .anyRequest().permitAll()
                 .and().exceptionHandling()
                 .authenticationEntryPoint(authenticationEntryPoint)

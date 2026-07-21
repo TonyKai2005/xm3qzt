@@ -12,33 +12,31 @@ import java.util.List;
 @Mapper
 public interface AgentMapper extends BaseMapper<Agent> {
 
-    @Select("SELECT * FROM agents WHERE agent_id = #{agentId} LIMIT 1 FOR UPDATE")
+    @Select("SELECT * FROM agent WHERE id = #{agentId} LIMIT 1 FOR UPDATE")
     Agent selectByIdForUpdate(@Param("agentId") Long agentId);
 
-    @Select("SELECT a.* FROM agents a "
-            + "WHERE a.status = 1 AND a.available = 1 "
-            + "AND ((a.agent_type = 'USER_CREATED' AND a.created_by = #{userId}) "
-            + "OR (a.agent_type = 'SYSTEM_PRESET' AND EXISTS ("
+    @Select("SELECT a.* FROM agent a "
+            + "WHERE a.deleted = 0 "
+            + "AND (a.created_by = #{userId} OR (a.created_by IS NULL AND EXISTS ("
             + "SELECT 1 FROM user_agent_library l "
-            + "WHERE l.user_id = #{userId} AND l.agent_id = a.agent_id))) "
-            + "AND (#{keyword} = '' OR a.agent_name LIKE CONCAT('%', #{keyword}, '%')) "
-            + "ORDER BY a.agent_name ASC")
+            + "WHERE l.user_id = #{userId} AND l.agent_id = a.id))) "
+            + "AND (#{keyword} = '' OR a.name LIKE CONCAT('%', #{keyword}, '%')) "
+            + "ORDER BY a.name ASC")
     List<Agent> selectVisibleForUser(
             @Param("userId") Long userId,
             @Param("keyword") String keyword);
 
-    @Select("SELECT * FROM agents WHERE status = 1 AND available = 1 "
-            + "AND (#{keyword} = '' OR agent_name LIKE CONCAT('%', #{keyword}, '%')) "
-            + "ORDER BY agent_name ASC")
+    @Select("SELECT * FROM agent WHERE deleted = 0 "
+            + "AND (#{keyword} = '' OR name LIKE CONCAT('%', #{keyword}, '%')) "
+            + "ORDER BY name ASC")
     List<Agent> selectAllActive(@Param("keyword") String keyword);
 
-    @Select("SELECT * FROM agents "
-            + "WHERE agent_type = 'SYSTEM_PRESET' AND status = 1 AND available = 1 "
-            + "AND (#{keyword} = '' OR agent_name LIKE CONCAT('%', #{keyword}, '%')) "
-            + "ORDER BY agent_name ASC")
+    @Select("SELECT * FROM agent WHERE created_by IS NULL AND deleted = 0 "
+            + "AND (#{keyword} = '' OR name LIKE CONCAT('%', #{keyword}, '%')) "
+            + "ORDER BY name ASC")
     List<Agent> selectSystemCatalog(@Param("keyword") String keyword);
 
-    @Update("UPDATE agents SET status = 0, available = 0, updated_at = CURRENT_TIMESTAMP "
-            + "WHERE agent_id = #{agentId} AND status = 1")
+    @Update("UPDATE agent SET deleted = 1, update_time = CURRENT_TIMESTAMP "
+            + "WHERE id = #{agentId} AND deleted = 0")
     int markDeleted(@Param("agentId") Long agentId);
 }
